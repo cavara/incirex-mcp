@@ -1,4 +1,5 @@
 # incirex-mcp
+![CI](https://github.com/cavara/incirex-mcp/actions/workflows/ci.yml/badge.svg)
 
 An [MCP](https://modelcontextprotocol.io) server that lets AI assistants diagnose
 **Murex MX.3** production incidents through [Incirex](https://www.incirex.com),
