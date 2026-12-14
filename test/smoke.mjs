@@ -18,7 +18,7 @@ const api = http.createServer((req, res) => {
       received = JSON.parse(body)
       res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({
         root_cause: 'Missing USD.SOFR.3M point when pricing deal [DEAL_1] in book [BOOK_1]',
-        module_affected: 'Market data / curve build', explanation: 'Stale quotes for [CPTY_1] trades.',
+        module_affected: 'Market data / curve build', explanation: 'Stale quotes for [CPTY_1] trades; DEAL_1 failed first.',
         resolution_path: '1. Reload quotes 2. Rebuild curve 3. Restart REVAL_FO', confidence_level: 'high',
         additional_checks: 'Check other books', incident_id: null, incident_url: null,
       }))
@@ -55,6 +55,7 @@ assert.equal(received.save, false)
 assert.match(dx.structuredContent.root_cause, /FX-2026-118734/)
 assert.match(dx.structuredContent.root_cause, /LDN_RATES_01/)
 assert.match(dx.structuredContent.explanation, /CPTY_NORTHBANK_LDN/)
+assert.match(dx.structuredContent.explanation, /FX-2026-118734 failed first/)   // bare token restored too
 console.log('✓ diagnose_murex_log: nothing identifying sent; identifiers restored locally')
 
 const inc = await client.callTool({ name: 'list_incidents', arguments: { limit: 5 } })

@@ -60,11 +60,18 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return body as T
 }
 
-/** Put real identifiers back into text, locally. Longest tokens first so [DEAL_10] is not hit by [DEAL_1]. */
+/**
+ * Put real identifiers back into text, locally. Handles both "[DEAL_1]" and the
+ * bare "DEAL_1" the model sometimes writes. Longest tokens first, and word
+ * boundaries, so DEAL_10 is never hit by DEAL_1.
+ */
 function restore(text: string | undefined, mapping: Record<string, string>): string {
   if (!text) return ''
-  return Object.keys(mapping).sort((a, b) => b.length - a.length)
-    .reduce((t, token) => t.split(token).join(mapping[token]), text)
+  return Object.keys(mapping).sort((a, b) => b.length - a.length).reduce((t, token) => {
+    const bare = token.replace(/^\[|\]$/g, '')
+    return t.split(token).join(mapping[token])
+      .replace(new RegExp(`(?<![\\w\\[])${bare}(?![\\w\\]])`, 'g'), () => mapping[token])
+  }, text)
 }
 
 const fail = (message: string) => ({ isError: true, content: [{ type: 'text' as const, text: message }] })
